@@ -74,7 +74,7 @@ namespace EngNata.LimpezaWindows
         public const string Autor = "Engenharia NATA (engnata.eu)";
         public const string Site = "https://www.engnata.eu";
         public const string Email = "nata@engnata.eu";
-        public const string GitHub = "https://github.com/souonata/EngenhariaNata";
+        public const string GitHub = "https://github.com/souonata/LimpezaWindows";
         // O "Registro" é o grande caderno de anotações do Windows. Estes são os dois "endereços"
         // onde o programa escreve: um para as preferências do usuário e outro que faz o programa
         // aparecer na lista de aplicativos instalados (de onde se desinstala).
@@ -1368,7 +1368,7 @@ namespace EngNata.LimpezaWindows
 
             AdicionarLink("www.engnata.eu", Info.Site, 246);
             AdicionarLink(Info.Email, "mailto:" + Info.Email, 268);
-            AdicionarLink("github.com/souonata/EngenhariaNata", Info.GitHub, 290);
+            AdicionarLink("github.com/souonata/LimpezaWindows", Info.GitHub, 290);
 
             Button ok = new Button { Text = L.T("Fechar"), Location = new Point(336, 294), Size = new Size(88, 28), DialogResult = DialogResult.OK };
             Controls.Add(ok);

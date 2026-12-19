@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1 e PowerShell 7. Compila com o C# 5 do .NET Framework.
-# .\build.ps1         gera o instalador do site em public\limpeza.
+# .\build.ps1         gera o instalador em dist\LimpezaWindows-Setup.exe.
 # .\build.ps1 -Teste  gera %TEMP%\LimpezaWindows-teste.exe sem exigir elevacao.
 #
 # Sem acentos de proposito: o Windows PowerShell 5.1 le um .ps1 sem BOM como ANSI.
@@ -19,29 +19,26 @@ param([switch]$Teste)
 $ErrorActionPreference = 'Stop'
 
 # Os enderecos de que o script precisa ($PSScriptRoot e a pasta onde este script esta):
-#   $raiz   a pasta principal do site, duas pastas acima desta
 #   $csc    o compilador      $icone  o icone do programa      $fonte  o codigo a compilar
-$raiz = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $icone = Join-Path $PSScriptRoot 'app.ico'
 $fonte = Join-Path $PSScriptRoot 'LimpezaWindows.cs'
 
-# O programa, as propriedades do arquivo e o manifesto usam a mesma versao do catalogo.
-# A versao e lida de config\versions.json (a mesma lista que o site usa) e precisa ter
-# o formato numero.numero.numero, como 3.1.2. Qualquer outra coisa interrompe o script.
-$versao = (Get-Content -LiteralPath (Join-Path $raiz 'config\versions.json') -Raw -Encoding UTF8 | ConvertFrom-Json).limpeza
+# O programa, as propriedades do arquivo e o manifesto usam a mesma versao.
+# A versao e lida do arquivo VERSION e precisa ter o formato numero.numero.numero,
+# como 3.1.2. Qualquer outra coisa interrompe o script.
+$versao = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
 if ($versao -notmatch '^\d+\.\d+\.\d+$') { throw "Versao invalida: $versao" }
 
 # O programa de verdade exige permissao de administrador para abrir (requireAdministrator),
-# porque precisa limpar pastas do sistema. Ele fica em public\limpeza, de onde o site o
-# oferece para download. A versao de teste abre sem pedir permissao (asInvoker) e fica na
-# pasta temporaria do Windows.
+# porque precisa limpar pastas do sistema. Ele fica na pasta dist. A versao de teste abre
+# sem pedir permissao (asInvoker) e fica na pasta temporaria do Windows.
 if ($Teste) {
     $nivel = 'asInvoker'
     $saida = Join-Path $env:TEMP 'LimpezaWindows-teste.exe'
 } else {
     $nivel = 'requireAdministrator'
-    $saida = Join-Path $raiz 'public\limpeza\LimpezaWindows-Setup.exe'
+    $saida = Join-Path $PSScriptRoot 'dist\LimpezaWindows-Setup.exe'
     New-Item -ItemType Directory -Force -Path (Split-Path $saida) | Out-Null
 }
 
@@ -89,10 +86,9 @@ using System.Reflection;
     Remove-Item -LiteralPath $manifesto, $atributos -ErrorAction SilentlyContinue
 }
 
-# Mostra onde o .exe ficou. Para o instalador do site, mostra tambem a versao, o tamanho
-# em KB e o SHA-256: uma "impressao digital" do arquivo, que muda se um unico byte mudar.
-# Sao os valores que precisam ser copiados para a pagina (limpeza.html) e para os textos
-# (src\i18n\limpeza.json); o teste instalador.test.js confere se batem.
+# Mostra onde o .exe ficou. Para o instalador, mostra tambem a versao, o tamanho em KB e
+# o SHA-256: uma "impressao digital" do arquivo, que muda se um unico byte mudar.
+# A pagina de download do site (engnata.eu/limpeza) publica esses mesmos valores.
 Write-Host "Compilado: $saida"
 if (-not $Teste) {
     Write-Host "Versao $versao | $((Get-Item -LiteralPath $saida).Length / 1KB) KB | SHA-256 $((Get-FileHash -LiteralPath $saida -Algorithm SHA256).Hash)"
